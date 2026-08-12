@@ -1,0 +1,1824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>The Build Sheet — field notes for making websites</title>
+<meta name="description" content="A hand-kept reference of HTML, CSS, and JavaScript how-tos. One page per technique, with the code and a live example.">
+<style>
+/* ==========================================================
+   THE BUILD SHEET
+   A personal field guide to HTML, CSS & JS.
+   One file. No frameworks, no fonts to download, no nonsense.
+   Kept like a workbook: graph paper, typewriter labels,
+   highlighter marks on the pages you've finished.
+   ========================================================== */
+
+:root{
+  --paper:#f9f9f4;
+  --grid:rgba(59,93,214,.075);
+  --card:#fffefb;
+  --ink:#232e3a;
+  --ink-soft:#5d6773;
+  --line:rgba(35,46,58,.18);
+  --line-soft:rgba(35,46,58,.09);
+  --pen:#2b50c8;            /* ballpoint blue */
+  --pen-soft:#e9eefb;
+  --mark:#ffe873;           /* highlighter */
+  --mark-soft:#fffbe2;
+  --code-bg:#222937;
+  --code-tx:#e9e7dd;
+  --code-dim:#8a92a2;
+  --code-str:#a9c79b;
+  --code-tag:#96b6f4;
+  --display:"American Typewriter","Courier Prime","Courier New",Georgia,serif;
+  --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Courier New",monospace;
+  --header-h:56px;
+  --drawer-w:308px;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:var(--body);
+  font-size:16px;
+  line-height:1.6;
+  color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size:24px 24px;
+  -webkit-tap-highlight-color:transparent;
+}
+::selection{background:var(--mark)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:var(--pen)}
+a:hover{text-decoration-style:wavy}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--pen);outline-offset:2px;border-radius:3px}
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:40;
+  height:var(--header-h);
+  display:flex;align-items:center;gap:10px;
+  padding:0 14px 0 6px;
+  padding-left:max(6px, env(safe-area-inset-left));
+  padding-right:max(14px, env(safe-area-inset-right));
+  background:rgba(249,249,244,.94);
+  -webkit-backdrop-filter:saturate(1.1) blur(6px);
+  backdrop-filter:saturate(1.1) blur(6px);
+  border-bottom:1px solid var(--line);
+}
+.burger{
+  width:44px;height:44px;flex:0 0 44px;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;
+  border-radius:8px;
+}
+.burger span{
+  display:block;width:20px;height:2px;background:var(--ink);border-radius:2px;
+  transition:transform .22s ease, opacity .18s ease;
+}
+body.nav-open .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+body.nav-open .burger span:nth-child(2){opacity:0}
+body.nav-open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.wordmark{
+  font-family:var(--display);
+  font-size:14px;letter-spacing:.14em;text-transform:uppercase;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.wordmark small{display:block;font-family:var(--body);font-size:10.5px;letter-spacing:.04em;
+  text-transform:none;color:var(--ink-soft);margin-top:-2px}
+.progress{
+  margin-left:auto;
+  font-family:var(--display);font-size:11.5px;letter-spacing:.08em;
+  color:var(--ink-soft);white-space:nowrap;
+}
+
+/* ---------- drawer / index ---------- */
+.drawer{
+  position:fixed;z-index:35;
+  top:var(--header-h);bottom:0;left:0;
+  width:var(--drawer-w);max-width:88vw;
+  background:var(--card);
+  border-right:1px solid var(--line);
+  transform:translateX(-102%);
+  transition:transform .24s ease;
+  display:flex;flex-direction:column;
+  overscroll-behavior:contain;
+  padding-left:env(safe-area-inset-left);
+}
+body.nav-open .drawer{transform:translateX(0)}
+.drawer-head{
+  padding:14px 16px 10px;
+  border-bottom:1px dashed var(--line-soft);
+}
+.drawer-head .index-title{
+  font-family:var(--display);font-size:11.5px;letter-spacing:.18em;
+  text-transform:uppercase;color:var(--ink-soft);
+}
+.search{
+  margin-top:8px;width:100%;
+  font:16px/1.3 var(--body);              /* 16px so iOS doesn't zoom */
+  color:var(--ink);
+  background:var(--paper);
+  border:1px solid var(--line);border-radius:8px;
+  padding:9px 12px;
+}
+.search::placeholder{color:var(--ink-soft)}
+.index{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 8px 24px}
+
+.cat{border-bottom:1px solid var(--line-soft)}
+.cat-head{
+  width:100%;min-height:48px;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 8px;text-align:left;border-radius:8px;
+}
+.cat-head:hover{background:var(--pen-soft)}
+.cat-letter{
+  font-family:var(--display);font-size:13px;color:var(--pen);
+  width:24px;flex:0 0 24px;text-align:center;
+}
+.cat-name{
+  font-family:var(--display);font-size:13.5px;letter-spacing:.06em;flex:1;
+}
+.cat-count{font-family:var(--display);font-size:11px;color:var(--ink-soft)}
+.chev{
+  width:8px;height:8px;flex:0 0 8px;
+  border-right:2px solid var(--ink-soft);border-bottom:2px solid var(--ink-soft);
+  transform:rotate(-45deg);transition:transform .2s ease;margin-right:4px;
+}
+.cat.open .chev{transform:rotate(45deg)}
+.cat-list{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease}
+.cat.open .cat-list{grid-template-rows:1fr}
+.cat-list > div{min-height:0;overflow:hidden}
+.cat-list ul{list-style:none;margin:0;padding:2px 0 10px}
+
+.topic{
+  width:100%;min-height:40px;
+  display:flex;align-items:baseline;gap:8px;
+  padding:8px 8px 8px 34px;text-align:left;border-radius:8px;
+  font-size:14.5px;color:var(--ink);
+}
+.topic:hover{background:var(--pen-soft)}
+.topic .t-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topic .leader{flex:1;border-bottom:2px dotted var(--line-soft);transform:translateY(-4px);min-width:14px}
+.topic .t-mark{font-family:var(--display);font-size:11px;color:var(--ink-soft)}
+.topic.active .t-label{color:var(--pen);font-weight:600}
+.topic.active .leader{border-color:var(--pen-soft)}
+.topic.done .t-label{
+  background:linear-gradient(transparent 45%, var(--mark) 46%, var(--mark) 92%, transparent 93%);
+  padding:0 3px;margin:0 -3px;
+}
+.topic.done .t-mark{color:var(--pen)}
+.no-results{padding:18px 12px;font-size:14px;color:var(--ink-soft);font-style:italic}
+
+.scrim{
+  position:fixed;inset:var(--header-h) 0 0 0;z-index:30;
+  background:rgba(35,46,58,.28);
+  opacity:0;pointer-events:none;transition:opacity .24s ease;
+}
+body.nav-open .scrim{opacity:1;pointer-events:auto}
+
+/* ---------- reading pane ---------- */
+.content{
+  padding:calc(var(--header-h) + 26px) 20px 80px;
+  padding-left:max(20px, env(safe-area-inset-left));
+  padding-right:max(20px, env(safe-area-inset-right));
+  transition:padding-left .24s ease;
+}
+.sheet{
+  max-width:730px;margin:0 auto;
+  background:var(--card);
+  border:1px solid var(--line);border-radius:10px;
+  padding:30px 26px 26px;
+  box-shadow:0 1px 0 rgba(35,46,58,.05);
+}
+.kicker{
+  font-family:var(--display);font-size:11.5px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--pen);margin:0 0 10px;
+}
+.sheet h1{
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(24px, 5.4vw, 31px);line-height:1.22;
+  margin:0 0 6px;
+}
+.rule{border:0;border-top:1px solid var(--line);margin:14px 0 18px}
+.blurb{font-size:16.5px;margin:0 0 20px;max-width:62ch}
+.blurb p{margin:0 0 12px}
+.blurb code, .note code{
+  font-family:var(--mono);font-size:.86em;
+  background:var(--pen-soft);border-radius:4px;padding:1px 5px;
+}
+
+.sec-label{
+  font-family:var(--display);font-size:11px;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--ink-soft);
+  margin:22px 0 8px;display:flex;align-items:center;gap:10px;
+}
+.sec-label::after{content:"";flex:1;border-top:1px dashed var(--line-soft)}
+
+.codewrap{position:relative;margin:0 0 6px}
+.codewrap pre{
+  margin:0;background:var(--code-bg);color:var(--code-tx);
+  border-radius:9px;padding:16px 16px 15px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  font-family:var(--mono);font-size:13.2px;line-height:1.6;
+  tab-size:2;
+}
+.codewrap .cdim{color:var(--code-dim);font-style:italic}
+.codewrap .cstr{color:var(--code-str)}
+.codewrap .ctag{color:var(--code-tag)}
+.copy{
+  position:absolute;top:9px;right:9px;
+  font-family:var(--display);font-size:11px;letter-spacing:.08em;
+  color:var(--code-tx);
+  border:1px solid rgba(233,231,221,.35);border-radius:7px;
+  padding:6px 11px;min-height:30px;
+  background:rgba(34,41,55,.6);
+}
+.copy:hover{border-color:rgba(233,231,221,.7)}
+.copy.copied{color:var(--mark);border-color:var(--mark)}
+
+.preview{border:1px solid var(--line);border-radius:9px;background:#fff;overflow:hidden}
+.preview-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 12px;border-bottom:1px dashed var(--line-soft);
+  font-family:var(--display);font-size:11px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-soft);
+}
+.rerun{font-family:var(--display);font-size:11px;letter-spacing:.06em;color:var(--pen);padding:4px 6px;border-radius:6px}
+.rerun:hover{background:var(--pen-soft)}
+.preview iframe{display:block;width:100%;border:0;background:#fff}
+
+.note{
+  margin:20px 0 4px;padding:12px 14px 12px 16px;
+  border-left:3px solid var(--mark);
+  background:var(--mark-soft);border-radius:0 8px 8px 0;
+  font-size:15px;
+}
+.note b{font-family:var(--display);font-weight:400;font-size:12px;letter-spacing:.12em;
+  text-transform:uppercase;display:block;margin-bottom:3px;color:var(--ink-soft)}
+
+.sheet-foot{
+  margin-top:26px;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.done-toggle{
+  font-family:var(--display);font-size:12px;letter-spacing:.08em;
+  border:1px solid var(--line);border-radius:999px;
+  padding:8px 14px;min-height:36px;color:var(--ink-soft);
+}
+.done-toggle.is-done{background:var(--mark);border-color:var(--mark);color:var(--ink)}
+.pn{margin-left:auto;display:flex;gap:16px;font-family:var(--display);font-size:12.5px}
+.pn a{text-decoration:none;color:var(--pen)}
+.pn a:hover{text-decoration:underline}
+.pn .off{color:var(--ink-soft);opacity:.5}
+
+/* ---------- cover page ---------- */
+.cover h1{
+  font-family:var(--display);font-weight:400;
+  font-size:clamp(30px, 8vw, 44px);letter-spacing:.02em;
+  margin:6px 0 4px;border-bottom:3px double var(--ink);
+  display:inline-block;padding-bottom:6px;
+}
+.cover .tag{font-size:16.5px;color:var(--ink-soft);margin:8px 0 0}
+.cover .from-desk{
+  margin:22px 0 0;font-style:italic;font-size:15.5px;max-width:56ch;
+}
+.cover .starters{margin:24px 0 0;padding:0;list-style:none;max-width:420px}
+.cover .starters li{display:flex;align-items:baseline;gap:8px;margin:0 0 10px}
+.cover .starters a{text-decoration:none;font-size:15.5px}
+.cover .starters a:hover{text-decoration:underline}
+.cover .starters .leader{flex:1;border-bottom:2px dotted var(--line-soft);transform:translateY(-4px)}
+.cover .starters .pg{font-family:var(--display);font-size:11.5px;color:var(--ink-soft)}
+.cover .colophon{margin-top:30px;font-family:var(--display);font-size:11px;
+  letter-spacing:.1em;color:var(--ink-soft)}
+
+/* ---------- wide screens: drawer docks ---------- */
+@media (min-width:940px){
+  body.nav-open .content{padding-left:calc(var(--drawer-w) + 34px)}
+  body.nav-open .scrim{opacity:0;pointer-events:none}
+  .content{padding-top:calc(var(--header-h) + 38px)}
+  .sheet{padding:38px 42px 30px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none !important;animation:none !important}
+}
+
+@media print{
+  .topbar,.drawer,.scrim,.copy,.rerun,.sheet-foot{display:none !important}
+  body{background:none}
+  .content{padding:0}
+  .sheet{border:0;box-shadow:none;max-width:none}
+}
+</style>
+</head>
+<body>
+<!-- ===== top bar ===== -->
+<header class="topbar">
+  <button class="burger" id="burger" aria-label="Open the index" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="wordmark">The Build Sheet<small>field notes for making websites</small></div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<!-- ===== the index (left drawer) ===== -->
+<aside class="drawer" id="drawer" aria-label="Index of pages">
+  <div class="drawer-head">
+    <div class="index-title">Index</div>
+    <input class="search" id="search" type="search" placeholder="Find a page…" autocomplete="off" autocapitalize="off">
+  </div>
+  <nav class="index" id="index"></nav>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<!-- ===== reading pane ===== -->
+<main class="content"><article class="sheet" id="sheet"></article></main>
+
+<script>
+/* ==========================================================
+   THE PAGES.
+   Every entry below is one page of the sheet. To add your own,
+   copy any object in this list and change the words — there is
+   a page about exactly that under "This sheet" at the bottom.
+   Fields: id, t (title), b (what it is, in plain words),
+   code, note (optional margin note), pv ('auto' wraps the code
+   in a blank page and renders it; 'full' means the code IS a
+   whole page; 'none' skips the preview).
+   ========================================================== */
+const SHEET = [
+
+{ letter:"A", name:"Getting started", topics:[
+
+{ id:"start-a-page", t:"Start a page: the skeleton",
+  b:"<p>Every website begins as one file with this exact shape. Save it as <code>index.html</code>, open it, and you have a website — everything else in this sheet gets pasted into one of the three zones below.</p><p>Styles live in the <code>&lt;head&gt;</code>, things you can see live in the <code>&lt;body&gt;</code>, and scripts go last.</p>",
+  pv:"full", ph:150,
+  code:
+'<!DOCTYPE html>\n' +
+'<html lang="en">\n' +
+'<head>\n' +
+'  <meta charset="UTF-8">\n' +
+'  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n' +
+'  <title>My first page</title>\n' +
+'\n' +
+'  <style>\n' +
+'    /* zone 1 — your styles go here */\n' +
+'    body { font-family: sans-serif; padding: 20px; }\n' +
+'  </style>\n' +
+'</head>\n' +
+'<body>\n' +
+'\n' +
+'  <!-- zone 2 — everything visible goes here -->\n' +
+'  <h1>It works.</h1>\n' +
+'  <p>This is a real website now.</p>\n' +
+'\n' +
+'  <script>\n' +
+'    // zone 3 — your JavaScript goes here, last\n' +
+'  <\/script>\n' +
+'</body>\n' +
+'</html>',
+  note:"That <code>viewport</code> line is what makes the page behave on phones. Leave it out and everything renders tiny. I never skip it." },
+
+{ id:"where-css", t:"Where the CSS goes",
+  b:"<p>Three places styles can live. Inline is fine for a quick test, the <code>&lt;style&gt;</code> block is what I use for single-file tools, and a separate <code>.css</code> file is for when a project grows past one page.</p>",
+  pv:"none",
+  code:
+'<!-- 1. inline — quick, but gets messy fast -->\n' +
+'<p style="color: crimson;">One-off styling.</p>\n' +
+'\n' +
+'<!-- 2. a style block in the <head> — my default -->\n' +
+'<style>\n' +
+'  p { color: crimson; }\n' +
+'</style>\n' +
+'\n' +
+'<!-- 3. a separate file, linked from the <head> -->\n' +
+'<link rel="stylesheet" href="styles.css">',
+  note:"Rule of thumb: if you're styling the same thing twice with inline styles, it's time to move it into the style block and give it a class." },
+
+{ id:"where-js", t:"Where the JavaScript goes",
+  b:"<p>Scripts go at the very end of the <code>&lt;body&gt;</code>, after the things they talk to. A script that runs before the page exists finds nothing and quietly fails — putting it last sidesteps the whole problem.</p>",
+  pv:"full", ph:150,
+  code:
+'<!DOCTYPE html>\n' +
+'<html>\n' +
+'<body>\n' +
+'  <p id="status">Waiting…</p>\n' +
+'\n' +
+'  <!-- the script comes AFTER the elements it uses -->\n' +
+'  <script>\n' +
+'    document.getElementById("status").textContent =\n' +
+'      "The script ran and found this paragraph.";\n' +
+'  <\/script>\n' +
+'</body>\n' +
+'</html>',
+  note:"For a separate file it's <code>&lt;script src=\"app.js\"&gt;&lt;/script&gt;</code> — same rule, keep it at the bottom." },
+
+{ id:"comments", t:"Comments: notes to future-you",
+  b:"<p>Each language has its own way of writing a note the browser ignores. Future-you, opening this file at midnight in six months, will be grateful for every one of them.</p>",
+  pv:"none",
+  code:
+'<!-- HTML comments look like this -->\n' +
+'\n' +
+'<style>\n' +
+'  /* CSS comments look like this */\n' +
+'</style>\n' +
+'\n' +
+'<script>\n' +
+'  // JavaScript: two slashes for one line\n' +
+'  /* or slash-star\n' +
+'     for a few lines */\n' +
+'<\/script>',
+  note:"A good comment says <em>why</em>, not what. <code>// hide until saved</code> beats <code>// set display none</code>." }
+
+]},
+
+{ letter:"B", name:"Boxes & containers", topics:[
+
+{ id:"basic-box", t:"A basic box",
+  b:"<p>A box is just a <code>&lt;div&gt;</code> you've been nice to: some padding so the content can breathe, a border so you can see the edges, a background so it reads as one thing. This is the container you'll put everything else inside.</p>",
+  pv:"auto",
+  code:
+'<div class="box">\n' +
+'  Anything you put here lives inside the box —\n' +
+'  text, images, buttons, other boxes.\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .box {\n' +
+'    padding: 18px;                 /* space inside */\n' +
+'    border: 1px solid #c9c9c9;\n' +
+'    background: #f6f6f2;\n' +
+'    max-width: 420px;\n' +
+'  }\n' +
+'</style>',
+  note:"<code>padding</code> is space inside the border; <code>margin</code> is space outside it. Mixing those up is the classic first-week mistake — there's a whole page on it under Style & polish." },
+
+{ id:"rounded-shadow", t:"Rounded corners & a soft shadow",
+  b:"<p>Two lines turn a flat rectangle into something that feels finished. Keep shadows quiet — big blur, low opacity — and they read as depth instead of decoration.</p>",
+  pv:"auto",
+  code:
+'<div class="soft-box">A box with some polish.</div>\n' +
+'\n' +
+'<style>\n' +
+'  .soft-box {\n' +
+'    padding: 18px;\n' +
+'    max-width: 420px;\n' +
+'    background: #ffffff;\n' +
+'    border-radius: 12px;              /* the rounding */\n' +
+'    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.10);\n' +
+'  }\n' +
+'</style>',
+  note:"Shadow order: across, down, blur, color. I almost always leave \"across\" at 0 — light comes from above." },
+
+{ id:"shapes", t:"Different shapes: circle, pill, ticket",
+  b:"<p>Same box, different silhouettes. A big <code>border-radius</code> gets you pills and circles; <code>clip-path</code> cuts whatever outline you can describe — the third one below clips the corners off like a ticket stub.</p>",
+  pv:"auto",
+  code:
+'<div class="circle">O</div>\n' +
+'<div class="pill">a pill-shaped box</div>\n' +
+'<div class="ticket">a ticket shape</div>\n' +
+'\n' +
+'<style>\n' +
+'  .circle {\n' +
+'    width: 80px;\n' +
+'    height: 80px;                /* equal sides, then… */\n' +
+'    border-radius: 50%;          /* …fully round it */\n' +
+'    background: #2b50c8;\n' +
+'    color: white;\n' +
+'    display: flex;\n' +
+'    align-items: center;         /* center what is inside */\n' +
+'    justify-content: center;\n' +
+'  }\n' +
+'  .pill {\n' +
+'    display: inline-block;\n' +
+'    padding: 10px 22px;\n' +
+'    border-radius: 999px;        /* huge number = pill */\n' +
+'    background: #ffe873;\n' +
+'    margin-top: 12px;\n' +
+'  }\n' +
+'  .ticket {\n' +
+'    margin-top: 12px;\n' +
+'    padding: 16px 26px;\n' +
+'    max-width: 300px;\n' +
+'    background: #e9eefb;\n' +
+'    clip-path: polygon(12px 0, 100% 0, 100% calc(100% - 12px),\n' +
+'                       calc(100% - 12px) 100%, 0 100%, 0 12px);\n' +
+'  }\n' +
+'</style>',
+  note:"<code>border-radius: 50%</code> only makes a true circle if width and height match. On a rectangle it makes an oval — sometimes that's what you want." },
+
+{ id:"center-box", t:"Centering a box on the page",
+  b:"<p>The question every beginner asks and every professional still googles. For one box in the middle of the page: give it a width and let the side margins split the leftovers. That's it.</p>",
+  pv:"auto", ph:170,
+  code:
+'<div class="centered">Right down the middle.</div>\n' +
+'\n' +
+'<style>\n' +
+'  .centered {\n' +
+'    max-width: 340px;\n' +
+'    margin: 40px auto;     /* auto sides = centered */\n' +
+'    padding: 18px;\n' +
+'    background: #fff;\n' +
+'    border: 1px solid #c9c9c9;\n' +
+'    text-align: center;\n' +
+'  }\n' +
+'</style>',
+  note:"To center something vertically too, put this on the <em>parent</em>: <code>display:flex; align-items:center; justify-content:center; min-height:100vh;</code>" },
+
+{ id:"side-by-side", t:"Boxes side by side",
+  b:"<p>Wrap the boxes in a parent, set the parent to <code>display: flex</code>, and they line up like books on a shelf. <code>gap</code> spaces them, <code>flex-wrap</code> lets them fall to the next line on small screens instead of squishing.</p>",
+  pv:"auto",
+  code:
+'<div class="row">\n' +
+'  <div class="cell">one</div>\n' +
+'  <div class="cell">two</div>\n' +
+'  <div class="cell">three</div>\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .row {\n' +
+'    display: flex;\n' +
+'    gap: 12px;\n' +
+'    flex-wrap: wrap;      /* stack when space runs out */\n' +
+'  }\n' +
+'  .cell {\n' +
+'    flex: 1;              /* share the width equally */\n' +
+'    min-width: 120px;\n' +
+'    padding: 16px;\n' +
+'    background: #e9eefb;\n' +
+'    border-radius: 8px;\n' +
+'    text-align: center;\n' +
+'  }\n' +
+'</style>',
+  note:"Drop the <code>flex: 1</code> if you'd rather each box just be as wide as its content." },
+
+{ id:"grid-of-boxes", t:"A whole grid of boxes",
+  b:"<p>This one line of grid is the most useful layout trick I know: <em>as many columns as fit, at least this wide, share the rest.</em> Cards, galleries, product tiles — it's all this.</p>",
+  pv:"auto", ph:200,
+  code:
+'<div class="grid">\n' +
+'  <div class="tile">1</div><div class="tile">2</div>\n' +
+'  <div class="tile">3</div><div class="tile">4</div>\n' +
+'  <div class="tile">5</div><div class="tile">6</div>\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .grid {\n' +
+'    display: grid;\n' +
+'    grid-template-columns:\n' +
+'      repeat(auto-fit, minmax(120px, 1fr));\n' +
+'    gap: 12px;\n' +
+'  }\n' +
+'  .tile {\n' +
+'    padding: 26px 0;\n' +
+'    background: #fff;\n' +
+'    border: 1px solid #d5d5d0;\n' +
+'    border-radius: 8px;\n' +
+'    text-align: center;\n' +
+'  }\n' +
+'</style>',
+  note:"Change the <code>120px</code> to set the smallest a tile may shrink before the grid drops a column. Resize the window and watch it re-deal." },
+
+{ id:"card", t:"A card: header, body, footer",
+  b:"<p>A card is a box with a spine — a titled top, content in the middle, actions at the bottom. Build one good card and you'll reuse the pattern in everything from dashboards to listings.</p>",
+  pv:"auto", ph:210,
+  code:
+'<div class="card">\n' +
+'  <div class="card-head">Booking #114</div>\n' +
+'  <div class="card-body">\n' +
+'    Two nights, checks in Friday.\n' +
+'    Early arrival requested.\n' +
+'  </div>\n' +
+'  <div class="card-foot">\n' +
+'    <button>Approve</button>\n' +
+'  </div>\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .card {\n' +
+'    max-width: 340px;\n' +
+'    background: #fff;\n' +
+'    border: 1px solid #d5d5d0;\n' +
+'    border-radius: 10px;\n' +
+'    overflow: hidden;      /* clips children to corners */\n' +
+'  }\n' +
+'  .card-head {\n' +
+'    padding: 12px 16px;\n' +
+'    background: #f3f3ee;\n' +
+'    font-weight: 600;\n' +
+'    border-bottom: 1px solid #e3e3de;\n' +
+'  }\n' +
+'  .card-body { padding: 14px 16px; }\n' +
+'  .card-foot {\n' +
+'    padding: 12px 16px;\n' +
+'    border-top: 1px solid #e3e3de;\n' +
+'    text-align: right;\n' +
+'  }\n' +
+'</style>',
+  note:"<code>overflow: hidden</code> on the card is what keeps the gray header from poking past the rounded corners." },
+
+{ id:"callout", t:"A callout / notice box",
+  b:"<p>For warnings, tips, and \"read this first\" moments: a tinted box with a heavy left edge. The colored border does the shouting so the text doesn't have to.</p>",
+  pv:"auto",
+  code:
+'<div class="callout">\n' +
+'  <strong>Heads up —</strong> check-out moved to 11 AM.\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .callout {\n' +
+'    max-width: 460px;\n' +
+'    padding: 12px 16px;\n' +
+'    background: #fff8e1;\n' +
+'    border-left: 4px solid #e6b800;\n' +
+'    border-radius: 0 8px 8px 0;\n' +
+'  }\n' +
+'</style>',
+  note:"Swap the two colors for other moods: <code>#fdecea</code> / <code>#d93025</code> reads as an error, <code>#e8f4ea</code> / <code>#2e7d32</code> as success." }
+
+]},
+
+{ letter:"C", name:"Text & type", topics:[
+
+{ id:"headings", t:"Headings & paragraphs",
+  b:"<p>Six heading sizes, but honestly you'll live in the first three. One <code>&lt;h1&gt;</code> per page, <code>&lt;h2&gt;</code> for sections, <code>&lt;p&gt;</code> for everything you actually read. Browsers size them sensibly before you write any CSS at all.</p>",
+  pv:"auto", ph:230,
+  code:
+'<h1>The page title (one per page)</h1>\n' +
+'<h2>A section heading</h2>\n' +
+'<p>A paragraph of ordinary text. Most of any page\n' +
+'is just this.</p>\n' +
+'<h3>A smaller sub-heading</h3>\n' +
+'<p>Another paragraph. Blank lines in your code do\n' +
+'nothing — only new tags make new blocks.</p>',
+  note:"Pick heading levels by meaning, not by size. If an <code>&lt;h2&gt;</code> looks too big, shrink it with CSS — don't reach for <code>&lt;h4&gt;</code>." },
+
+{ id:"style-text", t:"Styling text: size, weight, color",
+  b:"<p>Wrap the words in a <code>&lt;span&gt;</code>, give the span a class, style the class. These five properties — size, weight, color, style, spacing — cover almost every text decision you'll make.</p>",
+  pv:"auto",
+  code:
+'<p>\n' +
+'  You can make words <span class="big">bigger</span>,\n' +
+'  <span class="heavy">heavier</span>,\n' +
+'  <span class="quiet">quieter</span>, or\n' +
+'  <span class="brand">a color</span>.\n' +
+'</p>\n' +
+'\n' +
+'<style>\n' +
+'  .big   { font-size: 1.4em; }\n' +
+'  .heavy { font-weight: 700; }\n' +
+'  .quiet { color: #777; font-style: italic; }\n' +
+'  .brand { color: #2b50c8; letter-spacing: 0.04em; }\n' +
+'</style>',
+  note:"Sizing in <code>em</code> means \"relative to the text around it\" — <code>1.4em</code> stays proportional wherever you drop that span." },
+
+{ id:"system-fonts", t:"Good fonts without downloading any",
+  b:"<p>A font <em>stack</em> is a wish list: the browser walks left to right and uses the first face the device owns. These two stacks give you a clean modern look and a bookish serif on any phone or laptop, with zero downloads and nothing to break offline.</p>",
+  pv:"auto", ph:190,
+  code:
+'<p class="ui">The modern system face — what apps use.</p>\n' +
+'<p class="book">The bookish serif — good for reading.</p>\n' +
+'\n' +
+'<style>\n' +
+'  .ui {\n' +
+'    font-family: -apple-system, BlinkMacSystemFont,\n' +
+'      "Segoe UI", Roboto, Arial, sans-serif;\n' +
+'  }\n' +
+'  .book {\n' +
+'    font-family: Georgia, "Times New Roman", serif;\n' +
+'    font-size: 1.1em;\n' +
+'  }\n' +
+'</style>',
+  note:"Set the stack once on <code>body</code> and the whole page inherits it. That one line is most of a design's personality." },
+
+{ id:"lists", t:"Lists: bulleted, numbered, custom",
+  b:"<p><code>&lt;ul&gt;</code> for bullets, <code>&lt;ol&gt;</code> for numbers, an <code>&lt;li&gt;</code> per item. And when the default dots feel stale, <code>::marker</code> lets you restyle just the bullet.</p>",
+  pv:"auto", ph:230,
+  code:
+'<ul class="fancy">\n' +
+'  <li>Strip the beds</li>\n' +
+'  <li>Restock coffee</li>\n' +
+'  <li>Photograph the porch</li>\n' +
+'</ul>\n' +
+'\n' +
+'<ol>\n' +
+'  <li>First this</li>\n' +
+'  <li>Then this</li>\n' +
+'</ol>\n' +
+'\n' +
+'<style>\n' +
+'  .fancy li::marker {\n' +
+'    content: "— ";\n' +
+'    color: #2b50c8;\n' +
+'  }\n' +
+'</style>',
+  note:"Nesting works too — put a whole <code>&lt;ul&gt;</code> inside an <code>&lt;li&gt;</code> and you get an indented sub-list." },
+
+{ id:"quote", t:"A pull quote that looks the part",
+  b:"<p><code>&lt;blockquote&gt;</code> is the honest tag for quoted words. A left rule, some air, and an italic serif turn it into something worth pulling out of the text.</p>",
+  pv:"auto",
+  code:
+'<blockquote class="pull">\n' +
+'  Best host we have ever had — the little\n' +
+'  guidebook alone was worth the trip.\n' +
+'  <cite>— a guest, last spring</cite>\n' +
+'</blockquote>\n' +
+'\n' +
+'<style>\n' +
+'  .pull {\n' +
+'    margin: 0;\n' +
+'    padding: 6px 20px;\n' +
+'    border-left: 3px solid #2b50c8;\n' +
+'    font-family: Georgia, serif;\n' +
+'    font-style: italic;\n' +
+'    font-size: 1.15em;\n' +
+'    color: #333;\n' +
+'  }\n' +
+'  .pull cite {\n' +
+'    display: block;\n' +
+'    margin-top: 8px;\n' +
+'    font-size: 0.8em;\n' +
+'    font-style: normal;\n' +
+'    color: #777;\n' +
+'  }\n' +
+'</style>',
+  note:"Browsers indent blockquotes by default — the <code>margin: 0</code> resets that so the left rule sits flush." }
+
+]},
+
+{ letter:"D", name:"Forms & inputs", topics:[
+
+{ id:"text-field", t:"An editable text field",
+  b:"<p>Three parts, always: a <code>&lt;label&gt;</code> that says what it is, an <code>&lt;input&gt;</code> to type in, and a matching <code>for</code>/<code>id</code> pair so tapping the label focuses the field. The placeholder is a hint, not a label — it disappears the moment someone types.</p>",
+  pv:"auto",
+  code:
+'<label for="guest">Guest name</label>\n' +
+'<input id="guest" type="text"\n' +
+'       placeholder="e.g. Rosa M."\n' +
+'       autocomplete="name">\n' +
+'\n' +
+'<style>\n' +
+'  label {\n' +
+'    display: block;\n' +
+'    margin-bottom: 5px;\n' +
+'    font-weight: 600;\n' +
+'    font-size: 14px;\n' +
+'  }\n' +
+'  input {\n' +
+'    width: 100%;\n' +
+'    max-width: 340px;\n' +
+'    padding: 10px 12px;\n' +
+'    font-size: 16px;          /* stops iPhone zoom-in */\n' +
+'    border: 1px solid #bbb;\n' +
+'    border-radius: 8px;\n' +
+'  }\n' +
+'  input:focus {\n' +
+'    outline: 2px solid #2b50c8;\n' +
+'    border-color: #2b50c8;\n' +
+'  }\n' +
+'</style>',
+  note:"That <code>font-size: 16px</code> matters: anything smaller and iOS zooms the whole page when the field is tapped. I learned this the annoying way." },
+
+{ id:"required-rules", t:"Required fields & character rules",
+  b:"<p>The browser will police your fields for free. <code>required</code> blocks empty submits, <code>minlength</code>/<code>maxlength</code> bound the size, and <code>pattern</code> demands a shape — the code below insists on exactly 5 digits. Try submitting the preview wrong and watch the browser complain for you.</p>",
+  pv:"auto", ph:250,
+  code:
+'<form>\n' +
+'  <label for="user">Username (3–12 characters)</label>\n' +
+'  <input id="user" type="text" required\n' +
+'         minlength="3" maxlength="12">\n' +
+'\n' +
+'  <label for="zip">ZIP code (5 digits)</label>\n' +
+'  <input id="zip" type="text" required\n' +
+'         pattern="[0-9]{5}"\n' +
+'         inputmode="numeric"\n' +
+'         title="Five digits, like 77002">\n' +
+'\n' +
+'  <button>Submit</button>\n' +
+'</form>\n' +
+'\n' +
+'<style>\n' +
+'  label { display:block; margin:12px 0 4px; font-size:14px; }\n' +
+'  input { padding:9px 12px; font-size:16px;\n' +
+'          border:1px solid #bbb; border-radius:8px; }\n' +
+'  input:invalid:not(:placeholder-shown) { border-color:#d93025; }\n' +
+'  button { margin-top:14px; padding:9px 18px; font-size:15px; }\n' +
+'</style>',
+  note:"The <code>title</code> text becomes the browser's error hint when the pattern fails — write it like you're explaining to a person, because you are." },
+
+{ id:"dropdown", t:"A dropdown with options",
+  b:"<p>A <code>&lt;select&gt;</code> full of <code>&lt;option&gt;</code>s. The trick worth stealing: make the first option a disabled, pre-selected label so nobody \"chooses\" the placeholder by accident. <code>&lt;optgroup&gt;</code> adds headings inside the list.</p>",
+  pv:"auto", ph:170,
+  code:
+'<label for="prop">Which property?</label>\n' +
+'<select id="prop">\n' +
+'  <option value="" disabled selected>Pick one…</option>\n' +
+'  <optgroup label="Houston">\n' +
+'    <option value="casita">The Casita</option>\n' +
+'    <option value="loft">Downtown Loft</option>\n' +
+'  </optgroup>\n' +
+'  <optgroup label="Galveston">\n' +
+'    <option value="beach">Beach Bungalow</option>\n' +
+'  </optgroup>\n' +
+'</select>\n' +
+'\n' +
+'<style>\n' +
+'  label  { display:block; margin-bottom:5px; font-size:14px; }\n' +
+'  select { padding:9px 12px; font-size:16px;\n' +
+'           border:1px solid #bbb; border-radius:8px; }\n' +
+'</style>',
+  note:"The <code>value</code> is what your code receives; the text between the tags is what the person sees. They don't have to match." },
+
+{ id:"textarea", t:"A multi-line text box",
+  b:"<p>For anything longer than a name: <code>&lt;textarea&gt;</code>. <code>rows</code> sets the starting height, and <code>resize: vertical</code> lets people stretch it down without wrecking your layout sideways.</p>",
+  pv:"auto", ph:190,
+  code:
+'<label for="notes">Notes for the cleaner</label>\n' +
+'<textarea id="notes" rows="4"\n' +
+'  placeholder="Gate code, quirks, anything odd…"></textarea>\n' +
+'\n' +
+'<style>\n' +
+'  label { display:block; margin-bottom:5px; font-size:14px; }\n' +
+'  textarea {\n' +
+'    width: 100%;\n' +
+'    max-width: 420px;\n' +
+'    padding: 10px 12px;\n' +
+'    font-size: 16px;\n' +
+'    font-family: inherit;     /* else it goes monospace */\n' +
+'    border: 1px solid #bbb;\n' +
+'    border-radius: 8px;\n' +
+'    resize: vertical;\n' +
+'  }\n' +
+'</style>',
+  note:"Textareas ignore the page font unless you say <code>font-family: inherit</code> — one of those defaults nobody warns you about." },
+
+{ id:"checks-radios", t:"Checkboxes & radio buttons",
+  b:"<p>Checkboxes are \"pick any\"; radios are \"pick one.\" Radios only behave as a group when they share the same <code>name</code> — forget that and they all stay selected at once, which looks haunted.</p>",
+  pv:"auto", ph:240,
+  code:
+'<fieldset>\n' +
+'  <legend>Amenities to show</legend>\n' +
+'  <label><input type="checkbox" checked> Wi-Fi</label>\n' +
+'  <label><input type="checkbox"> Hot tub</label>\n' +
+'  <label><input type="checkbox"> Parking</label>\n' +
+'</fieldset>\n' +
+'\n' +
+'<fieldset>\n' +
+'  <legend>Booking status</legend>\n' +
+'  <label><input type="radio" name="st" checked> Open</label>\n' +
+'  <label><input type="radio" name="st"> Blocked</label>\n' +
+'</fieldset>\n' +
+'\n' +
+'<style>\n' +
+'  fieldset { border:1px solid #ccc; border-radius:8px;\n' +
+'             padding:10px 14px; margin-bottom:12px; }\n' +
+'  legend   { font-size:13px; font-weight:600; padding:0 6px; }\n' +
+'  label    { display:block; padding:4px 0; }\n' +
+'</style>',
+  note:"Wrapping the input inside its <code>&lt;label&gt;</code> makes the whole line tappable — a big deal on phones." },
+
+{ id:"buttons", t:"A button that feels like a button",
+  b:"<p>Default buttons look like 1998. A little padding, a color, a radius, and a press effect fix that. The <code>:active</code> nudge — one pixel down on tap — is a tiny thing your thumb absolutely notices.</p>",
+  pv:"auto",
+  code:
+'<button class="btn">Save changes</button>\n' +
+'<button class="btn ghost">Cancel</button>\n' +
+'\n' +
+'<style>\n' +
+'  .btn {\n' +
+'    padding: 10px 20px;\n' +
+'    font-size: 15px;\n' +
+'    border: 0;\n' +
+'    border-radius: 8px;\n' +
+'    background: #2b50c8;\n' +
+'    color: white;\n' +
+'    cursor: pointer;\n' +
+'  }\n' +
+'  .btn:hover  { background: #2343ad; }\n' +
+'  .btn:active { transform: translateY(1px); }\n' +
+'  .btn.ghost {\n' +
+'    background: transparent;\n' +
+'    color: #2b50c8;\n' +
+'    border: 1px solid #2b50c8;\n' +
+'  }\n' +
+'</style>',
+  note:"Two styles is a system: solid for the main action, ghost for the polite one. Resist inventing a third." },
+
+{ id:"full-form", t:"A full form, wired up",
+  b:"<p>Everything above, assembled: the form gathers its fields, the script listens for <code>submit</code>, stops the page from reloading, and reads each value by <code>id</code>. From here you can save it, send it, or just show it back — which is what the preview does.</p>",
+  pv:"auto", ph:300,
+  code:
+'<form id="booking">\n' +
+'  <label for="name">Name</label>\n' +
+'  <input id="name" type="text" required>\n' +
+'\n' +
+'  <label for="nights">Nights</label>\n' +
+'  <select id="nights">\n' +
+'    <option>1</option><option>2</option><option>3</option>\n' +
+'  </select>\n' +
+'\n' +
+'  <button>Book it</button>\n' +
+'</form>\n' +
+'<p id="result"></p>\n' +
+'\n' +
+'<style>\n' +
+'  label { display:block; margin:10px 0 4px; font-size:14px; }\n' +
+'  input, select { padding:9px 12px; font-size:16px;\n' +
+'    border:1px solid #bbb; border-radius:8px; }\n' +
+'  button { margin-top:12px; padding:9px 18px; }\n' +
+'  #result { font-weight:600; color:#2e7d32; }\n' +
+'</style>\n' +
+'\n' +
+'<script>\n' +
+'  document.getElementById("booking")\n' +
+'    .addEventListener("submit", function (e) {\n' +
+'      e.preventDefault();          // no page reload\n' +
+'      var name   = document.getElementById("name").value;\n' +
+'      var nights = document.getElementById("nights").value;\n' +
+'      document.getElementById("result").textContent =\n' +
+'        name + " — " + nights + " night(s). Got it.";\n' +
+'    });\n' +
+'<\/script>',
+  note:"<code>e.preventDefault()</code> is the line beginners miss. Without it the page reloads on submit and your neat little script never gets a word in." }
+
+]},
+
+{ letter:"E", name:"Images & media", topics:[
+
+{ id:"add-image", t:"Adding an image",
+  b:"<p>One self-closing tag. <code>src</code> is where the picture lives — a file sitting next to your HTML (<code>photos/porch.jpg</code>) or a full web address. <code>alt</code> is the sentence shown (and read aloud) when the image can't be: write it every time.</p>",
+  pv:"auto", ph:220,
+  code:
+'<!-- from the web -->\n' +
+'<img src="https://picsum.photos/seed/porch/400/240"\n' +
+'     alt="The front porch at golden hour"\n' +
+'     width="400">\n' +
+'\n' +
+'<!-- from a file next to your HTML -->\n' +
+'<!-- <img src="photos/porch.jpg" alt="The porch"> -->',
+  note:"If the preview shows the alt text instead of a photo, you're offline — which is the <code>alt</code> attribute doing exactly its job." },
+
+{ id:"responsive-image", t:"Responsive & rounded images",
+  b:"<p>Two habits keep images from wrecking layouts: <code>max-width: 100%</code> so they never overflow their box, and <code>object-fit: cover</code> so forcing a shape crops instead of squishes. The circle avatar below is just both rules plus <code>border-radius: 50%</code>.</p>",
+  pv:"auto", ph:230,
+  code:
+'<img class="photo"\n' +
+'  src="https://picsum.photos/seed/gulf/700/380"\n' +
+'  alt="Wide shot of the shoreline">\n' +
+'\n' +
+'<img class="avatar"\n' +
+'  src="https://picsum.photos/seed/host/200/200"\n' +
+'  alt="Host portrait">\n' +
+'\n' +
+'<style>\n' +
+'  .photo {\n' +
+'    max-width: 100%;         /* never overflow */\n' +
+'    height: auto;\n' +
+'    border-radius: 10px;\n' +
+'    display: block;\n' +
+'  }\n' +
+'  .avatar {\n' +
+'    width: 72px;\n' +
+'    height: 72px;\n' +
+'    border-radius: 50%;\n' +
+'    object-fit: cover;       /* crop, don\u2019t squish */\n' +
+'    margin-top: 12px;\n' +
+'    border: 2px solid #fff;\n' +
+'    box-shadow: 0 1px 6px rgba(0,0,0,.2);\n' +
+'  }\n' +
+'</style>',
+  note:"Honestly, <code>img { max-width:100%; height:auto; }</code> belongs near the top of every stylesheet you ever write." },
+
+{ id:"background-image", t:"A box with a background photo",
+  b:"<p>For hero banners and photo cards: the image goes on the box, not in it. <code>cover</code> fills the box neatly, and the dark gradient underneath the text is the difference between readable and squinting.</p>",
+  pv:"auto", ph:220,
+  code:
+'<div class="hero">\n' +
+'  <h2>Stay a while.</h2>\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .hero {\n' +
+'    height: 180px;\n' +
+'    border-radius: 12px;\n' +
+'    display: flex;\n' +
+'    align-items: flex-end;\n' +
+'    padding: 18px;\n' +
+'    color: white;\n' +
+'    background-image:\n' +
+'      linear-gradient(rgba(0,0,0,0) 40%, rgba(0,0,0,.65)),\n' +
+'      url("https://picsum.photos/seed/stay/800/400");\n' +
+'    background-size: cover;\n' +
+'    background-position: center;\n' +
+'  }\n' +
+'  .hero h2 { margin: 0; font-size: 26px; }\n' +
+'</style>',
+  note:"Backgrounds are decoration — screen readers skip them. If the picture <em>is</em> the content, use a real <code>&lt;img&gt;</code> with alt text instead." }
+
+]},
+
+{ letter:"F", name:"Links & navigation", topics:[
+
+{ id:"basic-link", t:"A URL link",
+  b:"<p>The tag the whole web is named after. Text between the tags becomes clickable; <code>href</code> is where it goes. Add <code>target=\"_blank\"</code> to open a new tab — and when you do, add <code>rel=\"noopener\"</code> as the standard safety habit.</p>",
+  pv:"auto",
+  code:
+'<p>\n' +
+'  Book direct at\n' +
+'  <a href="https://example.com">our site</a>, or\n' +
+'  <a href="https://example.com/guide"\n' +
+'     target="_blank" rel="noopener">\n' +
+'    open the guide in a new tab</a>.\n' +
+'</p>\n' +
+'\n' +
+'<!-- links also do email and phone -->\n' +
+'<p>\n' +
+'  <a href="mailto:hello@example.com">Email us</a> ·\n' +
+'  <a href="tel:+17135550100">Call us</a>\n' +
+'</p>',
+  note:"<code>tel:</code> links are magic on phones — one tap starts the call. On a laptop they mostly just look confident." },
+
+{ id:"button-link", t:"A link styled as a button",
+  b:"<p>Rule of the road: a <em>link goes somewhere</em>, a <em>button does something</em>. When a link needs button-level presence — \"Book now,\" \"View listing\" — keep the honest <code>&lt;a&gt;</code> tag and dress it up.</p>",
+  pv:"auto",
+  code:
+'<a class="btn-link" href="https://example.com/book">\n' +
+'  Book your stay\n' +
+'</a>\n' +
+'\n' +
+'<style>\n' +
+'  .btn-link {\n' +
+'    display: inline-block;    /* so padding works */\n' +
+'    padding: 11px 22px;\n' +
+'    background: #2b50c8;\n' +
+'    color: white;\n' +
+'    text-decoration: none;    /* no underline */\n' +
+'    border-radius: 8px;\n' +
+'    font-weight: 600;\n' +
+'  }\n' +
+'  .btn-link:hover { background: #2343ad; }\n' +
+'</style>',
+  note:"<code>display: inline-block</code> is the quiet hero here — without it the padding won't push the shape out properly." },
+
+{ id:"navbar", t:"A simple navigation bar",
+  b:"<p>A <code>&lt;nav&gt;</code> with the site name pushed left and the links pushed right — <code>justify-content: space-between</code> does the pushing. This exact bar, restyled, tops half the internet.</p>",
+  pv:"auto", ph:140,
+  code:
+'<nav class="bar">\n' +
+'  <span class="brand">NamaStays</span>\n' +
+'  <div class="links">\n' +
+'    <a href="#">Stays</a>\n' +
+'    <a href="#">Guide</a>\n' +
+'    <a href="#">Contact</a>\n' +
+'  </div>\n' +
+'</nav>\n' +
+'\n' +
+'<style>\n' +
+'  .bar {\n' +
+'    display: flex;\n' +
+'    justify-content: space-between;\n' +
+'    align-items: center;\n' +
+'    padding: 12px 16px;\n' +
+'    background: #fff;\n' +
+'    border-bottom: 1px solid #ddd;\n' +
+'  }\n' +
+'  .brand { font-weight: 700; }\n' +
+'  .links a {\n' +
+'    margin-left: 16px;\n' +
+'    color: #2b50c8;\n' +
+'    text-decoration: none;\n' +
+'  }\n' +
+'  .links a:hover { text-decoration: underline; }\n' +
+'</style>',
+  note:"Those <code>href=\"#\"</code> are stand-ins. In a real bar each one points at a page or a jump link — next page shows the jump kind." },
+
+{ id:"jump-links", t:"Jump links within a page",
+  b:"<p>Give any element an <code>id</code>, link to it with <code>#that-id</code>, and the page scrolls there — same trick behind every \"back to top\" button. One CSS line makes the ride smooth instead of a teleport.</p>",
+  pv:"auto", ph:280,
+  code:
+'<a href="#rules">Skip down to house rules</a>\n' +
+'\n' +
+'<div style="height:400px"></div>\n' +
+'<h2 id="rules">House rules</h2>\n' +
+'<p>No glitter. I mean it.</p>\n' +
+'<a href="#top">Back to top</a>\n' +
+'\n' +
+'<style>\n' +
+'  html { scroll-behavior: smooth; }\n' +
+'</style>',
+  note:"The tall empty div is only there so the preview has somewhere to scroll — delete it in real life." }
+
+]},
+
+{ letter:"G", name:"Layout", topics:[
+
+{ id:"flexbox-min", t:"Flexbox in one minute",
+  b:"<p>Flexbox lines children up along one direction and hands you two dials: <code>justify-content</code> spaces them <em>along</em> the line, <code>align-items</code> positions them <em>across</em> it. Learn those two and you've learned most of flexbox.</p>",
+  pv:"auto", ph:220,
+  code:
+'<div class="demo">\n' +
+'  <div class="chip">A</div>\n' +
+'  <div class="chip tall">B</div>\n' +
+'  <div class="chip">C</div>\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .demo {\n' +
+'    display: flex;\n' +
+'    justify-content: space-between; /* along the row  */\n' +
+'    align-items: center;            /* across the row */\n' +
+'    gap: 10px;\n' +
+'    padding: 14px;\n' +
+'    background: #eef1f8;\n' +
+'    border-radius: 10px;\n' +
+'  }\n' +
+'  .chip { padding: 14px 20px; background: #fff;\n' +
+'          border: 1px solid #ccc; border-radius: 8px; }\n' +
+'  .tall { padding-top: 34px; padding-bottom: 34px; }\n' +
+'</style>',
+  note:"Other useful values: <code>justify-content: center</code>, <code>flex-end</code>, <code>space-around</code>. Add <code>flex-direction: column</code> and the whole thing runs vertically instead." },
+
+{ id:"grid-min", t:"Grid in one minute",
+  b:"<p>Where flexbox is a line, grid is a sheet of graph paper. Name your columns in <code>fr</code> units (fractions of the free space) and children fill the cells in order. <code>grid-column: span 2</code> lets one child hog two columns.</p>",
+  pv:"auto", ph:220,
+  code:
+'<div class="board">\n' +
+'  <div class="slot wide">spans two columns</div>\n' +
+'  <div class="slot">2</div>\n' +
+'  <div class="slot">3</div>\n' +
+'  <div class="slot">4</div>\n' +
+'  <div class="slot">5</div>\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .board {\n' +
+'    display: grid;\n' +
+'    grid-template-columns: 1fr 1fr 1fr;  /* 3 equal cols */\n' +
+'    gap: 10px;\n' +
+'  }\n' +
+'  .slot {\n' +
+'    padding: 20px 0;\n' +
+'    text-align: center;\n' +
+'    background: #fff;\n' +
+'    border: 1px solid #ccc;\n' +
+'    border-radius: 8px;\n' +
+'  }\n' +
+'  .wide { grid-column: span 2; background: #e9eefb; }\n' +
+'</style>',
+  note:"Try <code>grid-template-columns: 2fr 1fr</code> — a classic article-plus-sidebar split in five words." },
+
+{ id:"sticky-header", t:"A header that sticks on scroll",
+  b:"<p><code>position: sticky</code> is the polite version of fixed: the element scrolls normally until it reaches the top, then holds on. No JavaScript, no layout jumps. Scroll the preview to watch it grab.</p>",
+  pv:"auto", ph:240,
+  code:
+'<header class="stick">I stay put when you scroll</header>\n' +
+'<p>Some content…</p>\n' +
+'<div style="height:500px"></div>\n' +
+'<p>…the end.</p>\n' +
+'\n' +
+'<style>\n' +
+'  .stick {\n' +
+'    position: sticky;\n' +
+'    top: 0;                 /* stick to this edge */\n' +
+'    padding: 12px 16px;\n' +
+'    background: #ffe873;\n' +
+'    border-bottom: 1px solid #d9c14a;\n' +
+'    font-weight: 600;\n' +
+'  }\n' +
+'</style>',
+  note:"Sticky needs a <code>top</code> (or bottom) value to know where to latch — leave it off and nothing happens, silently." }
+
+]},
+
+{ letter:"H", name:"Style & polish", topics:[
+
+{ id:"colors", t:"Colors, three ways",
+  b:"<p>Named colors for quick sketches, hex codes for the real thing, and <code>rgba()</code> when you need see-through. The alpha number at the end of rgba runs 0 (invisible) to 1 (solid) — most of my shadows and tints live around 0.1.</p>",
+  pv:"auto", ph:190,
+  code:
+'<p class="a">A named color: tomato</p>\n' +
+'<p class="b">A hex code: #2b50c8</p>\n' +
+'<p class="c">rgba: black at 8% for a tint</p>\n' +
+'\n' +
+'<style>\n' +
+'  .a { color: tomato; }\n' +
+'  .b { color: #2b50c8; }\n' +
+'  .c { background: rgba(0, 0, 0, 0.08);\n' +
+'       padding: 8px 12px; border-radius: 6px; }\n' +
+'</style>',
+  note:"Hex, decoded: <code>#RRGGBB</code> — two characters each for red, green, blue. <code>#000000</code> is black, <code>#ffffff</code> is white, and shorthand like <code>#333</code> means <code>#333333</code>." },
+
+{ id:"margin-padding", t:"Margin vs padding, settled",
+  b:"<p>Picture a framed photo. <em>Padding</em> is the matting between picture and frame — inside, and painted the box's own background. <em>Margin</em> is the empty wall around the frame — outside, always transparent. The preview colors the padding so you can finally see the difference.</p>",
+  pv:"auto", ph:210,
+  code:
+'<div class="wall">\n' +
+'  <div class="frame">the content</div>\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .wall  { background: #eee; }\n' +
+'  .frame {\n' +
+'    margin: 24px;              /* wall showing through */\n' +
+'    padding: 24px;             /* the blue matting */\n' +
+'    background: #dbe6ff;\n' +
+'    border: 2px solid #2b50c8; /* the frame itself */\n' +
+'  }\n' +
+'</style>',
+  note:"Shorthand order is clockwise from the top: <code>margin: 10px 20px 30px 40px</code> = top, right, bottom, left. Two values = vertical, horizontal." },
+
+{ id:"hover-transitions", t:"Hover effects & smooth transitions",
+  b:"<p>The <code>:hover</code> state describes the destination; <code>transition</code> on the <em>base</em> class describes the trip. Put the transition on the hover state instead and it only animates one direction — a classic head-scratcher.</p>",
+  pv:"auto",
+  code:
+'<div class="lift">Hover or tap me.</div>\n' +
+'\n' +
+'<style>\n' +
+'  .lift {\n' +
+'    max-width: 260px;\n' +
+'    padding: 18px;\n' +
+'    background: #fff;\n' +
+'    border: 1px solid #ccc;\n' +
+'    border-radius: 10px;\n' +
+'    transition: transform 0.18s ease,\n' +
+'                box-shadow 0.18s ease;\n' +
+'  }\n' +
+'  .lift:hover {\n' +
+'    transform: translateY(-3px);\n' +
+'    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);\n' +
+'  }\n' +
+'</style>',
+  note:"Keep UI transitions between 0.15s and 0.3s. Slower starts to feel like the interface is wading through syrup." },
+
+{ id:"css-variables", t:"CSS variables: your theme in one place",
+  b:"<p>Declare your colors once on <code>:root</code>, then spend them everywhere with <code>var()</code>. Rebranding — or adding a dark mode later — becomes editing four lines instead of forty. This whole sheet is built exactly this way.</p>",
+  pv:"auto", ph:190,
+  code:
+':root {\n' +
+'  --brand:  #2b50c8;\n' +
+'  --paper:  #f7f7f2;\n' +
+'  --ink:    #232e3a;\n' +
+'}\n' +
+'\n' +
+'body     { background: var(--paper); color: var(--ink); }\n' +
+'button   { background: var(--brand); color: white; }\n' +
+'a        { color: var(--brand); }',
+  pvCode:
+'<style>\n' +
+'  :root { --brand:#2b50c8; --paper:#f7f7f2; --ink:#232e3a; }\n' +
+'  body   { background:var(--paper); color:var(--ink);\n' +
+'           font-family:sans-serif; padding:16px; margin:0; }\n' +
+'  button { background:var(--brand); color:#fff; border:0;\n' +
+'           padding:10px 18px; border-radius:8px; }\n' +
+'  a      { color:var(--brand); }\n' +
+'</style>\n' +
+'<p>Body text in --ink on --paper.</p>\n' +
+'<button>A --brand button</button>\n' +
+'<p><a href="#">And a --brand link.</a></p>',
+  note:"The double dash is required — <code>--brand</code> is you naming a variable; <code>var(--brand)</code> is you spending it." }
+
+]},
+
+{ letter:"I", name:"Make it do things", topics:[
+
+{ id:"button-click", t:"Make a button do something",
+  b:"<p>The whole of interactivity in three moves: find the element, listen for an event, do the thing. Every app you've ever used is this pattern wearing increasingly nice clothes.</p>",
+  pv:"auto", ph:170,
+  code:
+'<button id="tap">Tap me</button>\n' +
+'<p id="count">0 taps so far</p>\n' +
+'\n' +
+'<script>\n' +
+'  var taps = 0;\n' +
+'\n' +
+'  document.getElementById("tap")\n' +
+'    .addEventListener("click", function () {\n' +
+'      taps = taps + 1;\n' +
+'      document.getElementById("count").textContent =\n' +
+'        taps + " taps so far";\n' +
+'    });\n' +
+'<\/script>',
+  note:"<code>textContent</code> swaps the words inside an element. Its sibling <code>innerHTML</code> swaps the HTML — more powerful, and the one to be careful with." },
+
+{ id:"show-hide", t:"Show / hide anything",
+  b:"<p>Make a CSS class whose only job is <code>display: none</code>, then let a button toggle it on and off. <code>classList.toggle</code> flips it each tap — accordions, menus, and \"read more\" are all this one idea.</p>",
+  pv:"auto", ph:190,
+  code:
+'<button id="flip">Show / hide the details</button>\n' +
+'<div id="details" class="hidden">\n' +
+'  <p>Gate code is 4482. Trash goes out Tuesday.</p>\n' +
+'</div>\n' +
+'\n' +
+'<style>\n' +
+'  .hidden { display: none; }\n' +
+'  #details { margin-top: 10px; padding: 12px;\n' +
+'             background: #e9eefb; border-radius: 8px; }\n' +
+'</style>\n' +
+'\n' +
+'<script>\n' +
+'  document.getElementById("flip")\n' +
+'    .addEventListener("click", function () {\n' +
+'      document.getElementById("details")\n' +
+'        .classList.toggle("hidden");\n' +
+'    });\n' +
+'<\/script>',
+  note:"Toggling a class beats setting styles from JavaScript directly — the look stays in your CSS where it belongs, and the script stays tiny." },
+
+{ id:"read-input", t:"Read what someone typed",
+  b:"<p>Whatever's in a field lives in its <code>.value</code>. Listening to the <code>input</code> event means your code runs on every keystroke — the preview echoes as you type, which is the same wiring behind live searches and character counters.</p>",
+  pv:"auto", ph:180,
+  code:
+'<input id="say" type="text"\n' +
+'       placeholder="Type something…"\n' +
+'       style="font-size:16px; padding:9px 12px;">\n' +
+'<p>You typed: <strong id="echo">nothing yet</strong></p>\n' +
+'\n' +
+'<script>\n' +
+'  document.getElementById("say")\n' +
+'    .addEventListener("input", function (e) {\n' +
+'      document.getElementById("echo").textContent =\n' +
+'        e.target.value || "nothing yet";\n' +
+'    });\n' +
+'<\/script>',
+  note:"Want it only when they finish instead of every keystroke? Swap <code>\"input\"</code> for <code>\"change\"</code> — it fires when the field loses focus." },
+
+{ id:"tabs", t:"Simple tabs (this sheet uses these)",
+  b:"<p>Tabs are just show/hide with a guest list: every button names a panel, tapping one hides all panels, then shows the named one. Twenty lines, no library — and the same pattern, scaled up, runs the sidebar of the very sheet you're reading.</p>",
+  pv:"auto", ph:210,
+  code:
+'<div class="tabs">\n' +
+'  <button class="tab on" data-panel="p1">Info</button>\n' +
+'  <button class="tab" data-panel="p2">Rules</button>\n' +
+'  <button class="tab" data-panel="p3">Map</button>\n' +
+'</div>\n' +
+'<div id="p1" class="panel">Welcome! Wi-Fi is on the fridge.</div>\n' +
+'<div id="p2" class="panel hidden">Quiet hours after 10.</div>\n' +
+'<div id="p3" class="panel hidden">Two blocks off the main road.</div>\n' +
+'\n' +
+'<style>\n' +
+'  .tab { padding: 8px 14px; border: 1px solid #ccc;\n' +
+'         background: #f4f4f0; border-radius: 8px 8px 0 0; }\n' +
+'  .tab.on { background: #fff; font-weight: 600; }\n' +
+'  .panel { border: 1px solid #ccc; padding: 14px;\n' +
+'           border-radius: 0 8px 8px 8px; background: #fff; }\n' +
+'  .hidden { display: none; }\n' +
+'</style>\n' +
+'\n' +
+'<script>\n' +
+'  var tabs = document.querySelectorAll(".tab");\n' +
+'  tabs.forEach(function (tab) {\n' +
+'    tab.addEventListener("click", function () {\n' +
+'      tabs.forEach(function (t) { t.classList.remove("on"); });\n' +
+'      document.querySelectorAll(".panel").forEach(function (p) {\n' +
+'        p.classList.add("hidden");\n' +
+'      });\n' +
+'      tab.classList.add("on");\n' +
+'      document.getElementById(tab.dataset.panel)\n' +
+'        .classList.remove("hidden");\n' +
+'    });\n' +
+'  });\n' +
+'<\/script>',
+  note:"<code>data-panel</code> is a made-up attribute — anything starting with <code>data-</code> is yours to invent, and JavaScript reads it back as <code>element.dataset.panel</code>." }
+
+]},
+
+{ letter:"J", name:"This sheet", topics:[
+
+{ id:"add-your-own", t:"Add your own pages to this sheet",
+  b:"<p>This file is meant to grow with you. Open it in Textastic, find the <code>const SHEET</code> list near the middle, and drop a new object into any category — or copy a whole category block to start a new letter. Save, reload, and your page is in the index with search, copy, and the done-marks all working.</p><p>The shape of a page:</p>",
+  pv:"none",
+  code:
+'{ id:"my-new-trick",              // unique, no spaces\n' +
+'  t:"Title shown in the index",\n' +
+'  b:"<p>Explain it like you\u2019d tell a friend.</p>",\n' +
+'  pv:"auto",                      // "auto", "full", or "none"\n' +
+'  ph:180,                         // preview height (optional)\n' +
+'  code:\n' +
+'\'<p>The snippet itself, one quoted line\\n\' +\n' +
+'\'per line, joined with plus signs.</p>\',\n' +
+'  note:"An optional margin note." },',
+  note:"Two habits keep it painless: keep every <code>id</code> unique, and mind the comma after each page's closing brace. When it becomes a real web app someday, this list is already your database." }
+
+]}
+
+];
+
+/* ==========================================================
+   THE ENGINE.
+   Everything below makes the pages above browsable:
+   the index drawer, search, previews, copy buttons,
+   done-marks (saved to this device), and prev/next.
+   You shouldn't need to touch it to add pages.
+   ========================================================== */
+(function () {
+  'use strict';
+
+  var $ = function (s) { return document.querySelector(s); };
+
+  /* ----- flatten the sheet for lookups & prev/next ----- */
+  var FLAT = [], byId = {};
+  SHEET.forEach(function (cat) {
+    cat.topics.forEach(function (tp) {
+      tp.cat = cat;
+      FLAT.push(tp);
+      byId[tp.id] = tp;
+    });
+  });
+
+  /* ----- tiny persistence (fails politely if blocked) ----- */
+  function load(key, fallback) {
+    try {
+      var v = localStorage.getItem(key);
+      return v === null ? fallback : JSON.parse(v);
+    } catch (e) { return fallback; }
+  }
+  function persist(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+  }
+  var done = {};
+  load('bs.done', []).forEach(function (id) { done[id] = true; });
+
+  var openCat = null;     /* which index letter is expanded */
+  var current = null;     /* id of the page on screen */
+
+  /* ----- escape + a gentle two-tone highlighter ----- */
+  function esc(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  }
+  function hl(src) {
+    var s = esc(src);
+    var re = /(&lt;!--[\s\S]*?--&gt;)|(\/\*[\s\S]*?\*\/)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(\/\/[^\n]*)|(&lt;\/?[a-zA-Z][\w-]*)/g;
+    return s.replace(re, function (m, htmlC, blockC, str, lineC, tag) {
+      if (htmlC || blockC || lineC) return '<span class="cdim">' + m + '</span>';
+      if (str) return '<span class="cstr">' + m + '</span>';
+      if (tag) return '<span class="ctag">' + m + '</span>';
+      return m;
+    });
+  }
+
+  /* ----- live previews (each runs in its own sandboxed page) ----- */
+  var WRAP_TOP =
+    '<!DOCTYPE html><html><head><meta charset="UTF-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1.0">' +
+    '<style>body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;' +
+    'margin:0;padding:16px;color:#222;font-size:15px;line-height:1.5}</style></head><body>';
+  var WRAP_BOT =
+    '<script>document.addEventListener("submit",function(e){e.preventDefault();},true);<\/script>' +
+    '</body></html>';
+
+  /* pages where the point is scrolling inside the frame —
+     these keep a fixed height instead of growing to fit */
+  var FIXED_HEIGHT = { 'sticky-header': 1, 'jump-links': 1 };
+
+  function buildPreview(tp) {
+    var src = tp.pvCode || tp.code;
+    var doc = (tp.pv === 'full') ? src : WRAP_TOP + src + WRAP_BOT;
+
+    var box = document.createElement('div');
+    box.className = 'preview';
+
+    var bar = document.createElement('div');
+    bar.className = 'preview-bar';
+    bar.innerHTML = '<span>Live example</span>';
+    var rerun = document.createElement('button');
+    rerun.className = 'rerun';
+    rerun.type = 'button';
+    rerun.textContent = 'run it again';
+    bar.appendChild(rerun);
+
+    var frame = document.createElement('iframe');
+    frame.setAttribute('title', 'Live example: ' + tp.t);
+    frame.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups');
+    frame.style.height = (tp.ph || 90) + 'px';
+
+    frame.addEventListener('load', function () {
+      if (FIXED_HEIGHT[tp.id]) return;
+      try {
+        var h = frame.contentDocument.documentElement.scrollHeight;
+        h = Math.max(h + 2, tp.ph || 0, 70);
+        frame.style.height = Math.min(h, 520) + 'px';
+      } catch (e) { /* leave the starter height alone */ }
+    });
+
+    rerun.addEventListener('click', function () {
+      frame.removeAttribute('srcdoc');
+      setTimeout(function () { frame.setAttribute('srcdoc', doc); }, 40);
+    });
+
+    frame.setAttribute('srcdoc', doc);
+    box.appendChild(bar);
+    box.appendChild(frame);
+    return box;
+  }
+
+  /* ----- copy button (with a fallback for older setups) ----- */
+  function wireCopy(btn, text) {
+    btn.addEventListener('click', function () {
+      var ok = function () {
+        btn.textContent = 'copied \u2713';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = 'copy';
+          btn.classList.remove('copied');
+        }, 1400);
+      };
+      var fallback = function () {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); ok(); } catch (e) {}
+        document.body.removeChild(ta);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, fallback);
+      } else {
+        fallback();
+      }
+    });
+  }
+
+  /* ----- the index drawer ----- */
+  function renderIndex(filter) {
+    var q = (filter || '').trim().toLowerCase();
+    var nav = $('#index');
+    nav.innerHTML = '';
+    var anything = false;
+
+    SHEET.forEach(function (cat) {
+      var hits = cat.topics.filter(function (t) {
+        return !q || t.t.toLowerCase().indexOf(q) > -1 || t.id.indexOf(q) > -1;
+      });
+      if (q && hits.length === 0) return;
+      anything = true;
+
+      var el = document.createElement('div');
+      el.className = 'cat' + ((q || openCat === cat.letter) ? ' open' : '');
+
+      var head = document.createElement('button');
+      head.className = 'cat-head';
+      head.type = 'button';
+      head.innerHTML =
+        '<span class="cat-letter">' + cat.letter + '.</span>' +
+        '<span class="cat-name">' + cat.name + '</span>' +
+        '<span class="cat-count">' + hits.length + '</span>' +
+        '<span class="chev"></span>';
+      head.addEventListener('click', function () {
+        if (!q) {
+          var was = el.classList.contains('open');
+          nav.querySelectorAll('.cat').forEach(function (c) { c.classList.remove('open'); });
+          if (!was) el.classList.add('open');
+          openCat = was ? null : cat.letter;
+        } else {
+          el.classList.toggle('open');
+        }
+      });
+
+      var listWrap = document.createElement('div');
+      listWrap.className = 'cat-list';
+      var inner = document.createElement('div');
+      var ul = document.createElement('ul');
+
+      hits.forEach(function (t, i) {
+        var li = document.createElement('li');
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'topic' +
+          (t.id === current ? ' active' : '') +
+          (done[t.id] ? ' done' : '');
+        b.innerHTML =
+          '<span class="t-label">' + t.t + '</span>' +
+          '<span class="leader"></span>' +
+          '<span class="t-mark">' + (done[t.id] ? '\u2713' : (i + 1)) + '</span>';
+        b.addEventListener('click', function () { go(t.id); });
+        li.appendChild(b);
+        ul.appendChild(li);
+      });
+
+      inner.appendChild(ul);
+      listWrap.appendChild(inner);
+      el.appendChild(head);
+      el.appendChild(listWrap);
+      nav.appendChild(el);
+    });
+
+    if (!anything) {
+      nav.innerHTML = '<div class="no-results">Nothing filed under that \u2014 try another word.</div>';
+    }
+  }
+
+  function refreshProgress() {
+    var n = 0;
+    for (var k in done) { if (done[k]) n++; }
+    $('#progress').textContent = n
+      ? n + ' of ' + FLAT.length + ' done'
+      : FLAT.length + ' pages';
+  }
+
+  /* ----- the cover ----- */
+  function renderCover() {
+    current = null;
+    document.title = 'The Build Sheet \u2014 field notes for making websites';
+    var sheet = $('#sheet');
+    sheet.innerHTML =
+      '<div class="cover">' +
+      '<p class="kicker">A field guide, kept by hand</p>' +
+      '<h1>The Build Sheet</h1>' +
+      '<p class="tag">One page per trick \u2014 what it is in plain words, the code to copy, and a live example you can poke.</p>' +
+      '<p class="from-desk">Use it the way I do: open the index (\u2630), find the thing, copy the code into your page, adjust until it feels right. Tap \u201cmark this page done\u201d as you go \u2014 the highlighter keeps score for you.</p>' +
+      '<ul class="starters">' +
+      '<li><a href="#start-a-page">Start your first page</a><span class="leader"></span><span class="pg">A\u00b71</span></li>' +
+      '<li><a href="#basic-box">Make a box</a><span class="leader"></span><span class="pg">B\u00b71</span></li>' +
+      '<li><a href="#button-click">Make a button do something</a><span class="leader"></span><span class="pg">I\u00b71</span></li>' +
+      '</ul>' +
+      '<p class="colophon">single file \u00b7 no libraries \u00b7 works offline \u00b7 yours to grow</p>' +
+      '</div>';
+    renderIndex($('#search').value);
+    refreshProgress();
+  }
+
+  /* ----- a topic page ----- */
+  function renderTopic(tp) {
+    current = tp.id;
+    persist('bs.last', tp.id);
+    document.title = tp.t + ' \u2014 The Build Sheet';
+
+    var sheet = $('#sheet');
+    sheet.innerHTML = '';
+
+    var kick = document.createElement('p');
+    kick.className = 'kicker';
+    kick.textContent = tp.cat.letter + ' \u00b7 ' + tp.cat.name;
+    sheet.appendChild(kick);
+
+    var h = document.createElement('h1');
+    h.textContent = tp.t;
+    sheet.appendChild(h);
+
+    var hr = document.createElement('hr');
+    hr.className = 'rule';
+    sheet.appendChild(hr);
+
+    var blurb = document.createElement('div');
+    blurb.className = 'blurb';
+    blurb.innerHTML = tp.b;
+    sheet.appendChild(blurb);
+
+    var lbl1 = document.createElement('p');
+    lbl1.className = 'sec-label';
+    lbl1.textContent = 'The code';
+    sheet.appendChild(lbl1);
+
+    var wrap = document.createElement('div');
+    wrap.className = 'codewrap';
+    var pre = document.createElement('pre');
+    var codeEl = document.createElement('code');
+    codeEl.innerHTML = hl(tp.code);
+    pre.appendChild(codeEl);
+    var copyBtn = document.createElement('button');
+    copyBtn.className = 'copy';
+    copyBtn.type = 'button';
+    copyBtn.textContent = 'copy';
+    wireCopy(copyBtn, tp.code);
+    wrap.appendChild(pre);
+    wrap.appendChild(copyBtn);
+    sheet.appendChild(wrap);
+
+    if (tp.pv !== 'none') {
+      var lbl2 = document.createElement('p');
+      lbl2.className = 'sec-label';
+      lbl2.textContent = 'What it renders';
+      sheet.appendChild(lbl2);
+      sheet.appendChild(buildPreview(tp));
+    }
+
+    if (tp.note) {
+      var note = document.createElement('div');
+      note.className = 'note';
+      note.innerHTML = '<b>Worth knowing</b>' + tp.note;
+      sheet.appendChild(note);
+    }
+
+    /* footer: done toggle + prev / next */
+    var foot = document.createElement('div');
+    foot.className = 'sheet-foot';
+
+    var dt = document.createElement('button');
+    dt.type = 'button';
+    var paintDone = function () {
+      dt.className = 'done-toggle' + (done[tp.id] ? ' is-done' : '');
+      dt.textContent = done[tp.id] ? 'done \u2713 \u2014 tap to undo' : 'mark this page done';
+    };
+    paintDone();
+    dt.addEventListener('click', function () {
+      done[tp.id] = !done[tp.id];
+      if (!done[tp.id]) delete done[tp.id];
+      var out = [];
+      for (var k in done) { if (done[k]) out.push(k); }
+      persist('bs.done', out);
+      paintDone();
+      refreshProgress();
+      renderIndex($('#search').value);
+    });
+    foot.appendChild(dt);
+
+    var idx = FLAT.indexOf(tp);
+    var pn = document.createElement('div');
+    pn.className = 'pn';
+    var prev = FLAT[idx - 1], next = FLAT[idx + 1];
+    pn.innerHTML =
+      (prev ? '<a href="#' + prev.id + '">\u2039 prev</a>'
+            : '<a href="#" data-cover="1">\u2039 cover</a>') +
+      (next ? '<a href="#' + next.id + '">next \u203a</a>'
+            : '<span class="off">the last page</span>');
+    var coverLink = pn.querySelector('[data-cover]');
+    if (coverLink) {
+      coverLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        goCover();
+      });
+    }
+    foot.appendChild(pn);
+    sheet.appendChild(foot);
+
+    openCat = tp.cat.letter;
+    renderIndex($('#search').value);
+    refreshProgress();
+  }
+
+  /* ----- navigation ----- */
+  var mq = window.matchMedia('(min-width:940px)');
+
+  function closeDrawerIfPhone() {
+    if (!mq.matches) setNav(false);
+  }
+  function setNav(open) {
+    document.body.classList.toggle('nav-open', open);
+    $('#burger').setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function go(id) {
+    if (location.hash.slice(1) === id) { route(); }
+    else { location.hash = id; }
+    closeDrawerIfPhone();
+  }
+  function goCover() {
+    try {
+      history.replaceState(null, '', location.pathname + location.search);
+      route();
+    } catch (e) {
+      location.hash = '';
+    }
+    closeDrawerIfPhone();
+  }
+
+  function route() {
+    var id = location.hash.slice(1);
+    if (id && byId[id]) { renderTopic(byId[id]); }
+    else { renderCover(); }
+    window.scrollTo(0, 0);
+  }
+
+  /* ----- wiring ----- */
+  $('#burger').addEventListener('click', function () {
+    setNav(!document.body.classList.contains('nav-open'));
+  });
+  $('#scrim').addEventListener('click', function () { setNav(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !mq.matches) setNav(false);
+  });
+
+  $('#search').addEventListener('input', function (e) {
+    renderIndex(e.target.value);
+  });
+  $('#search').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var first = $('#index .topic');
+      if (first) first.click();
+    }
+  });
+
+  window.addEventListener('hashchange', route);
+
+  /* first paint */
+  if (mq.matches) setNav(true);
+  var startId = location.hash.slice(1);
+  if (!startId || !byId[startId]) {
+    var last = load('bs.last', null);
+    if (last && byId[last]) {
+      try { history.replaceState(null, '', '#' + last); } catch (e) {}
+    }
+  }
+  route();
+})();
+</script>
+</body>
+</html>
